@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Corrida do Processo</title>
+<meta name="claude:search" content="Jogo interativo para célula infantil: as crianças, em fila, escolhem o próximo passo do crescimento de uma planta (semente, água, broto, fruto) e cada uma recebe um desafio da semana. No fim, uma mensagem sobre Deus cuidar do processo e uma lista dos desafios para acompanhar na semana seguinte. Visual claro com laranja e azul-marinho, planta desenhada num vaso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Fredoka:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre, de célula infantil, letras grandes para ler de longe
+   IDEA: um cartaz de célula onde um vaso de verdade cresce a cada criança
+   PICTURE: o vaso com a planta, grande, ao lado da vez de cada um
+   COLOUR and TYPE: papel claro, azul-marinho, laranja ADAC; Kalam + Fredoka + Plus Jakarta
+   LAYOUT: tela única por etapa: início, vez da criança, mensagem final */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0ec,#141826);--card:light-dark(#fff,#1d2234);--ink:light-dark(#12172b,#f3efe8);--mut:light-dark(#5b5f6d,#a9adbb);--or:#e8742a;--orl:light-dark(#fbe7d8,#3a2619);--gr:#3f9b4b;--line:light-dark(#e2ddd4,#2c3247)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{margin:0;font-family:Fredoka,system-ui,sans-serif;line-height:1.08;text-wrap:balance}
+.hand{font-family:Kalam,cursive}
+button{font:inherit;cursor:pointer}
+.btn{min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:var(--or);color:#fff;font-family:Fredoka,sans-serif;font-weight:700;font-size:20px}
+.btn:hover{filter:brightness(1.06)}.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.screen{display:none;max-width:1180px;margin:0 auto;padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.screen.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(16px,3vw,32px)}
+.brand{font-family:Fredoka,sans-serif;line-height:1;font-size:18px}.brand b{display:block;font-size:26px}
+.adac{display:flex;gap:4px}.adac span{width:30px;height:30px;border:1.5px solid var(--or);border-radius:50%;display:grid;place-items:center;color:var(--or);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-family:Kalam,cursive;font-size:clamp(40px,6vw,68px);line-height:1.02}
+.hero p.lead{color:var(--mut);font-size:19px;max-width:34em}
+.ask{background:var(--card);border-radius:24px;padding:24px;margin-top:22px;box-shadow:0 1px 0 var(--line)}
+.ask label{font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;display:block;margin-bottom:14px}
+.stepper{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stepper button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:28px;font-weight:700}
+.stepper input{width:110px;height:64px;text-align:center;font:700 40px Fredoka,sans-serif;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+.split{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+.split span{background:var(--orl);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+.hint{color:var(--mut);font-size:15px;margin:10px 0 0}
+#prevBtn{margin-top:14px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero .potbox{order:-1;max-width:300px;margin:0 auto}}
+</style>
+<section class="screen on" id="s-start">
+  <div class="top"><div class="brand">célula<b>Sou Filho</b></div><div class="adac"><span>A</span><span>D</span><span>A</span><span>C</span></div></div>
+  <div class="hero">
+    <div>
+      <p style="margin:0 0 6px;font-weight:700">As Estações · Dinâmica</p>
+      <h1>A Corrida do Processo</h1>
+      <p class="lead">Cada criança vem até o computador e escolhe o próximo passo da planta. Quem pular o processo, volta! E cada passo certo traz um desafio para a semana.</p>
+      <div class="ask">
+        <label for="n">Quantas crianças vão jogar hoje?</label>
+        <div class="stepper">
+          <button type="button" id="minus" aria-label="Menos uma">−</button>
+          <input id="n" type="number" inputmode="numeric" min="1" max="40" value="8">
+          <button type="button" id="plus" aria-label="Mais uma">+</button>
+        </div>
+        <div class="split" id="split"></div>
+        <button class="btn" id="go">Começar a corrida</button>
+        <p class="hint" id="hint"></p>
+      </div>
+      <button class="btn ghost" id="prevBtn" hidden>Ver desafios da semana passada</button>
+    </div>
+    <div class="potbox" id="potStart"></div>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.bar i{flex:1 1 18px;max-width:60px;height:10px;border-radius:9px;background:var(--line)}
+.bar i.done{background:var(--gr)}.bar i.now{background:var(--or)}
+.play{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(18px,4vw,48px);align-items:start}
+.turn{font-family:Fredoka,sans-serif;font-weight:700;color:var(--or);font-size:20px;margin:0}
+.play h2{font-size:clamp(32px,4.5vw,48px);margin:4px 0 6px}
+.play .sub{color:var(--mut);margin:0 0 18px;font-size:18px}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.item{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font:700 22px Fredoka,sans-serif;transition:transform .15s}
+.item:hover{transform:translateY(-3px);border-color:var(--or)}
+.item svg{width:78px;height:78px}
+.item.bad{animation:shake .45s;border-color:#d64545}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.oops{display:none;margin:14px 0 0;background:#d64545;color:#fff;border-radius:16px;padding:12px 18px;font:700 24px Fredoka,sans-serif;text-align:center}
+.oops.on{display:block;animation:pop .3s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.chal{display:none;background:var(--card);border-radius:24px;padding:22px;border:3px solid var(--gr);animation:pop .35s}
+.chal.on{display:block}
+.chal .ok{font:700 26px Fredoka,sans-serif;color:var(--gr);margin:0 0 6px}
+.tag{display:inline-block;background:var(--orl);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin-bottom:10px}
+.chal h3{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.chal input{width:100%;height:52px;font-size:18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;margin:4px 0 14px}
+.chal label{font-size:15px;color:var(--mut);font-weight:600}
+@media(max-width:720px){.play{grid-template-columns:1fr}.play .potbox{max-width:260px;margin:0 auto}}
+</style>
+<section class="screen" id="s-play">
+  <div class="bar" id="bar"></div>
+  <div class="play">
+    <div class="potbox" id="potPlay"></div>
+    <div>
+      <p class="turn" id="turn"></p>
+      <div id="pick">
+        <h2>O que vem agora?</h2>
+        <p class="sub">Toque no passo certo do processo da planta.</p>
+        <div class="items" id="items"></div>
+        <div class="oops" id="oops">Pularam o processo! Tente de novo.</div>
+      </div>
+      <div class="chal" id="chal">
+        <p class="ok" id="okTxt"></p>
+        <span class="tag" id="tag"></span>
+        <p style="margin:0 0 4px;font-weight:700">Seu desafio da semana:</p>
+        <h3 id="chTxt"></h3>
+        <label for="nome">Seu nome (para a gente acompanhar na próxima semana)</label>
+        <input id="nome" autocomplete="off" placeholder="Escreva aqui">
+        <button class="btn" id="next">Próximo da fila</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.endh{text-align:center;max-width:760px;margin:0 auto}
+.endh h1{font-family:Kalam,cursive;font-size:clamp(44px,7vw,76px);line-height:1}
+.endh .potbox{max-width:300px;margin:0 auto}
+.q{background:var(--card);border-radius:24px;padding:22px;margin:22px auto;max-width:760px;text-align:left}
+.q h3{font-size:24px;margin-bottom:10px}
+.q p{margin:0 0 10px}
+.rep{background:var(--orl);border:2px solid var(--or);border-radius:18px;padding:12px 18px;font-weight:700;font-size:19px;margin:12px 0}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.list input{width:30px;height:30px;accent-color:var(--gr);margin-top:2px}
+.list b{display:block}.list small{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+</style>
+<section class="screen" id="s-end">
+  <div class="endh">
+    <div class="potbox" id="potEnd"></div>
+    <h1>Deus cuida do processo!</h1>
+  </div>
+  <div class="q">
+    <h3>Podíamos colocar o fruto primeiro para ganhar mais rápido?</h3>
+    <button class="btn" id="reveal">Ver a resposta</button>
+    <div id="ans" hidden>
+      <p style="font:700 34px Fredoka,sans-serif;color:var(--or);margin:8px 0">Não!</p>
+      <p>Porque tudo tem uma ordem. Primeiro a semente, depois a água, o broto e, no tempo certo, o fruto. Hoje vamos ver como Deus também cuida de cada processo na nossa vida.</p>
+      <p style="color:var(--mut)">“A terra por si mesma frutifica: primeiro a erva, depois, a espiga, e, por fim, o grão cheio na espiga.” Marcos 4.28</p>
+      <div class="rep">REPETIR: “Deus está trabalhando, mesmo quando eu ainda não vejo!”</div>
+    </div>
+  </div>
+  <div class="q">
+    <h3 id="listTitle">Os desafios desta semana</h3>
+    <p style="color:var(--mut)">Na próxima célula, abra esta página e marque quem cumpriu. Fica salvo neste computador.</p>
+    <ul class="list" id="list"></ul>
+    <div class="row">
+      <button class="btn ghost" id="copy">Copiar lista</button>
+      <button class="btn" id="again">Nova rodada</button>
+    </div>
+  </div>
+  <div class="q" style="text-align:center">
+    <div class="rep">“Eu escolho dar bons frutos e colocar Deus em primeiro lugar!”</div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ST=[
+ {k:'semente',name:'Semente',verb:'Plantou a semente!'},
+ {k:'agua',name:'Água',verb:'Regou a planta!'},
+ {k:'broto',name:'Broto',verb:'Nasceu o broto!'},
+ {k:'fruto',name:'Fruto',verb:'Apareceu o fruto!'}];
+const POOL={
+ semente:[['Palavra','Ler um versículo da Bíblia todos os dias com alguém da família.'],['Palavra','Decorar Gálatas 5.22 até a próxima célula.'],['Oração','Orar antes de dormir todos os dias.'],['Coração aberto','Ouvir os pais com atenção, sem reclamar.'],['Alegria','Agradecer a Deus por 3 coisas todos os dias.'],['Coração aberto','Prestar atenção no culto e na célula, sem conversa paralela.']],
+ agua:[['Paciência','Quando algo demorar, esperar sem reclamar e confiar em Deus.'],['Amor','Orar por um amigo todos os dias desta semana.'],['Domínio próprio','Desligar o celular ou o videogame na hora que os pais pedirem.'],['Paciência','Esperar a sua vez sem brigar com ninguém.'],['Amor','Orar pela sua família todos os dias.'],['Fidelidade','Arrumar a sua cama todos os dias, sem ninguém mandar.']],
+ broto:[['Obediência','Obedecer aos pais na primeira vez que eles pedirem.'],['Verdade','Falar sempre a verdade, mesmo quando for difícil.'],['Bondade','Respeitar os colegas na escola, sem apelidos.'],['Mansidão','Pedir desculpas quando errar.'],['Fidelidade','Fazer a lição de casa sem precisar que mandem.'],['Mansidão','Responder com calma, sem grosseria, quando ficar bravo.']],
+ fruto:[['Bondade','Fazer uma boa ação escondida para alguém da família.'],['Bondade','Dizer algo gentil para uma pessoa diferente cada dia.'],['Amor','Dividir um lanche ou um brinquedo com alguém.'],['Paz','Fazer as pazes com alguém com quem você brigou.'],['Amor','Ajudar em casa sem que peçam: louça, brinquedos ou lixo.'],['Alegria','Convidar um amigo para vir à célula.'],['Paz','Não brigar com os irmãos ou primos durante a semana.']]};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KEY='corridaProcesso.v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+
+/* ---------- plant ---------- */
+function plant(level,drops){
+  const wet=Math.max(0,Math.min(1,level-1));
+  const soil=wet>0?`rgb(${Math.round(122-40*wet)},${Math.round(84-30*wet)},${Math.round(56-20*wet)})`:'#7a5438';
+  const g=Math.max(0,Math.min(2,level-2));
+  const h=g>0?24+g*80:0, base=250, top=base-h;
+  let s='';
+  if(level>0&&g<.2)s+=`<ellipse cx="150" cy="${base-6}" rx="13" ry="9" fill="#c99a52" stroke="#8a6431" stroke-width="2"/>`;
+  if(h){
+    s+=`<path d="M150 ${base} C146 ${base-h*.4} 156 ${base-h*.7} 150 ${top}" stroke="#2f7d3a" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    const n=Math.min(6,Math.floor(h/26)+1);
+    for(let i=0;i<n;i++){const y=base-18-i*(h-10)/Math.max(n,1),side=i%2?1:-1,sz=Math.min(1,.55+g*.25);
+      s+=`<path transform="translate(150 ${y}) scale(${side*sz} ${sz})" d="M0 0 C18 -26 52 -26 62 -10 C44 2 18 6 0 0Z" fill="#4caf50" stroke="#2f7d3a" stroke-width="2"/>`}
+    s+=`<path transform="translate(150 ${top})" d="M0 0 C-10 -14 -2 -26 0 -28 C2 -26 10 -14 0 0Z" fill="#6cc46f"/>`}
+  const f=Math.max(0,level-3), nf=Math.ceil(f*5);
+  const fp=[[112,170],[192,150],[124,110],[180,96],[150,70]];
+  for(let i=0;i<nf&&i<5;i++){const[x,y]=fp[i];const yy=Math.max(y,top+8);
+    s+=`<circle cx="${x}" cy="${yy}" r="15" fill="#e8742a" stroke="#b9531a" stroke-width="2"/><path d="M${x} ${yy-15} q4 -8 10 -8" stroke="#2f7d3a" stroke-width="3" fill="none"/><circle cx="${x-5}" cy="${yy-5}" r="4" fill="#fff" opacity=".55"/>`}
+  if(drops)s+=`<g class="drops" fill="#4aa3df">${[120,150,180].map((x,i)=>`<path d="M${x} ${150+i*12} q-9 14 0 20 q9 -6 0 -20z"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${i*.2}s" repeatCount="2"/></path>`).join('')}</g>`;
+  return `<svg viewBox="0 0 300 360" role="img" aria-label="Vaso com a planta"><ellipse cx="150" cy="350" rx="110" ry="9" fill="#000" opacity=".12"/>${s}<path d="M62 250 H238 L218 345 H82Z" fill="#d9783a"/><path d="M62 250 H238 L234 268 H66Z" fill="#b95e26"/><ellipse cx="150" cy="252" rx="86" ry="10" fill="${soil}"/><path d="M84 280 L94 336" stroke="#fff" stroke-width="5" opacity=".18" stroke-linecap="round"/></svg>`;
+}
+const ICON={
+ semente:'<svg viewBox="0 0 80 80"><ellipse cx="40" cy="44" rx="18" ry="13" fill="#c99a52" stroke="#8a6431" stroke-width="3"/><path d="M30 40 q10 -8 20 0" stroke="#8a6431" stroke-width="2" fill="none"/></svg>',
+ agua:'<svg viewBox="0 0 80 80"><path d="M40 10 C28 30 20 40 20 52 a20 20 0 0 0 40 0 C60 40 52 30 40 10Z" fill="#4aa3df" stroke="#2a7fb8" stroke-width="3"/><circle cx="32" cy="52" r="5" fill="#fff" opacity=".6"/></svg>',
+ broto:'<svg viewBox="0 0 80 80"><path d="M40 72 V38" stroke="#2f7d3a" stroke-width="5" stroke-linecap="round"/><path d="M40 42 C30 22 12 24 10 32 C20 44 32 44 40 42Z" fill="#4caf50" stroke="#2f7d3a" stroke-width="2"/><path d="M40 36 C50 16 68 18 70 26 C60 38 48 38 40 36Z" fill="#6cc46f" stroke="#2f7d3a" stroke-width="2"/></svg>',
+ fruto:'<svg viewBox="0 0 80 80"><circle cx="40" cy="46" r="24" fill="#e8742a" stroke="#b9531a" stroke-width="3"/><path d="M40 22 q4 -12 14 -12" stroke="#2f7d3a" stroke-width="4" fill="none"/><circle cx="31" cy="38" r="6" fill="#fff" opacity=".5"/></svg>'};
+
+/* ---------- start ---------- */
+let N=8,steps=[],cur=0,results=[],pools={};
+function plan(n){const T=Math.max(n,4),b=Math.floor(T/4),r=T%4;const out=[];ST.forEach((st,i)=>{for(let j=0;j<b+(i<r?1:0);j++)out.push(i)});return out}
+function showSplit(){
+  N=Math.max(1,Math.min(40,parseInt($('n').value)||1));
+  const p=plan(N),c=[0,0,0,0];p.forEach(i=>c[i]++);
+  $('split').innerHTML=ST.map((s,i)=>`<span>${s.name}: ${c[i]} ${c[i]>1?'vezes':'vez'}</span>`).join('');
+  $('hint').textContent=N<4?`Com ${N} ${N>1?'crianças':'criança'}, a fila dá a volta até completar os 4 passos.`:`${N} crianças, ${N} desafios diferentes.`;
+}
+$('minus').onclick=()=>{$('n').value=Math.max(1,(parseInt($('n').value)||1)-1);showSplit()};
+$('plus').onclick=()=>{$('n').value=Math.min(40,(parseInt($('n').value)||0)+1);showSplit()};
+$('n').oninput=showSplit;
+$('potStart').innerHTML=plant(4,false);
+showSplit();
+const prev=load();
+if(prev&&prev.items&&prev.items.length){$('prevBtn').hidden=false}
+$('prevBtn').onclick=()=>{const d=load();if(!d)return;results=d.items;renderList(d);go('s-end');$('potEnd').innerHTML=plant(4,false)};
+
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+
+$('go').onclick=()=>{
+  showSplit();steps=plan(N);cur=0;results=[];
+  pools={};ST.forEach(s=>pools[s.k]=shuffle(POOL[s.k]));
+  go('s-play');turn();
+};
+
+/* ---------- play ---------- */
+function levelAt(i){ // level after i completed steps
+  if(i<=0)return 0;const st=steps[i-1];let inStage=0,tot=0;steps.forEach((s,j)=>{if(s===st){tot++;if(j<i)inStage++}});return st+inStage/tot}
+function turn(){
+  const kid=cur%N+1;
+  $('bar').innerHTML=steps.map((_,i)=>`<i class="${i<cur?'done':i===cur?'now':''}"></i>`).join('');
+  $('turn').textContent=`Vez da criança ${kid} de ${N}  ·  passo ${cur+1} de ${steps.length}`;
+  $('potPlay').innerHTML=plant(levelAt(cur),false);
+  $('pick').hidden=false;$('chal').classList.remove('on');$('oops').classList.remove('on');
+  $('items').innerHTML=shuffle(ST.map((s,i)=>i)).map(i=>`<button class="item" data-i="${i}" type="button">${ICON[ST[i].k]}${ST[i].name}</button>`).join('');
+}
+$('items').onclick=e=>{
+  const b=e.target.closest('.item');if(!b)return;
+  const i=+b.dataset.i,need=steps[cur];
+  if(i!==need){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');$('oops').classList.remove('on');void $('oops').offsetWidth;$('oops').classList.add('on');return}
+  const st=ST[need],pool=pools[st.k];
+  const used=results.filter(r=>r.stage===st.k).length;
+  const [fruit,text]=pool[used%pool.length];
+  results.push({kid:cur%N+1,stage:st.k,fruit,text,name:'',done:false});
+  $('potPlay').innerHTML=plant(levelAt(cur+1),st.k==='agua');
+  $('pick').hidden=true;$('okTxt').textContent=st.verb;
+  $('tag').textContent='Fruto: '+fruit;$('chTxt').textContent=text;
+  $('nome').value='';$('chal').classList.add('on');
+  $('next').textContent=cur+1>=steps.length?'Ver a planta completa':'Próximo da fila';
+  $('nome').focus({preventScroll:true});
+};
+$('nome').onkeydown=e=>{if(e.key==='Enter')$('next').click()};
+$('next').onclick=()=>{
+  results[results.length-1].name=$('nome').value.trim();
+  cur++;
+  if(cur<steps.length){turn();return}
+  const d={date:new Date().toLocaleDateString('pt-BR'),items:results};save(d);
+  $('potEnd').innerHTML=plant(4,false);$('ans').hidden=true;$('reveal').hidden=false;
+  renderList(d);go('s-end');
+};
+
+/* ---------- end ---------- */
+$('reveal').onclick=()=>{$('ans').hidden=false;$('reveal').hidden=true};
+function renderList(d){
+  $('listTitle').textContent='Os desafios da semana · '+d.date;
+  $('list').innerHTML=d.items.map((r,i)=>`<li><input type="checkbox" data-i="${i}" ${r.done?'checked':''} aria-label="Cumpriu"><div><b>${esc(r.name||'Criança '+r.kid)}</b>${esc(r.text)} <small>(${esc(r.fruit)})</small></div></li>`).join('');
+  $('list').onchange=e=>{const i=+e.target.dataset.i;d.items[i].done=e.target.checked;save(d)};
+}
+$('copy').onclick=async()=>{
+  const d=load();if(!d)return;
+  const t='Desafios da semana ('+d.date+')\n'+d.items.map(r=>`${r.done?'[x]':'[ ]'} ${r.name||'Criança '+r.kid}: ${r.text} (${r.fruit})`).join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copiado!'}catch(e){$('copy').textContent='Não deu para copiar'}
+  setTimeout(()=>$('copy').textContent='Copiar lista',1800);
+};
+$('again').onclick=()=>{$('prevBtn').hidden=!load();go('s-start')};
+}
+</script>
+</body>
+</html>
